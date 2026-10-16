@@ -1,0 +1,11 @@
+{
+  "name": "Solis Trust Fund",
+  "description": "Official management and authorization portal for Solis Trust Fund (Soltrfd) assets, IP declarations, credential registries, and governance.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
