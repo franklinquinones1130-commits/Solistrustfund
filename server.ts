@@ -60,30 +60,40 @@ function getGenAIClient(): GoogleGenAI {
 
 function formatGeminiError(err: unknown): { status: number; message: string } {
   const raw = err instanceof Error ? err.message : String(err);
-  if (
-    raw.includes("API_KEY_MISSING") ||
-    raw.includes("PERMISSION_DENIED") ||
-    raw.includes("403") ||
-    raw.includes("API_KEY_INVALID") ||
-    raw.includes("400") ||
-    raw.includes("No permissions to create an API key")
-  ) {
+  if (raw.includes("API_KEY_MISSING")) {
     return {
-      status: 403,
-      message:
-        "API key permission or configuration notice: Please check or select an existing API key in the Settings > Secrets panel (especially if your cloud project restricts creating new keys automatically).",
+      status: 503,
+      message: "Gemini is not configured. Set GEMINI_API_KEY on the server.",
     };
   }
-  if (raw.includes("RESOURCE_EXHAUSTED") || raw.includes("429")) {
+  if (raw.includes("API_KEY_INVALID")) {
+    return {
+      status: 401,
+      message: "Gemini rejected the API key. Check GEMINI_API_KEY.",
+    };
+  }
+  if (raw.includes("PERMISSION_DENIED") || /\b403\b/.test(raw)) {
+    return {
+      status: 403,
+      message: "The Gemini API key does not have permission for this request.",
+    };
+  }
+  if (raw.includes("RESOURCE_EXHAUSTED") || /\b429\b/.test(raw)) {
     return {
       status: 429,
+      message: "Gemini quota exceeded. Check your project's quota and billing.",
+    };
+  }
+  if (raw.includes("INVALID_ARGUMENT") || /\b400\b/.test(raw)) {
+    return {
+      status: 400,
       message:
-        "Quota limit reached (429). Upgrading to a paid tier increases quota—you can select a billing-enabled API key in the Settings > Secrets panel.",
+        "Gemini rejected the request. Check the selected model and request parameters.",
     };
   }
   return {
-    status: 500,
-    message: raw || "An unexpected error occurred while calling the Gemini API.",
+    status: 502,
+    message: "Gemini could not complete the request. Try again later.",
   };
 }
 
